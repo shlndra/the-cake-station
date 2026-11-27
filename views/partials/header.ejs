@@ -34,13 +34,25 @@
       <a href="/" class="logo">🎂 The Cake Station</a>
 
       <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
+        <div class="mobile-drawer-header">
+          <span class="mobile-drawer-title">🎂 The Cake Station</span>
+          <button
+            type="button"
+            class="mobile-drawer-close"
+            id="mobile-menu-close"
+            aria-label="Close navigation menu"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
         <ul class="nav-list">
           <li class="nav-item">
             <a href="/" class="nav-link">Home</a>
           </li>
 
           <li class="nav-item has-dropdown">
-            <a href="/cakes" class="nav-link dropdown-toggle">
+            <a href="/cakes" class="nav-link dropdown-toggle" aria-expanded="false">
               Our Cakes <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
             </a>
             <ul class="dropdown-menu">
@@ -93,5 +105,7 @@
       </div>
     </div>
   </header>
+
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
 
   <main class="site-main">

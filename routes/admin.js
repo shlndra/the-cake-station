@@ -84,10 +84,14 @@ router.post('/login', (req, res) => {
 
 // GET /admin/logout
 router.get('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) console.error('Logout error:', err);
-    res.redirect('/admin/login');
-  });
+  if (req.session) {
+    delete req.session.adminId;
+    delete req.session.adminUsername;
+    if (!req.session.cart || req.session.cart.length === 0) {
+      req.session = null;
+    }
+  }
+  res.redirect('/admin/login');
 });
 
 // ─── Dashboard ─────────────────────────────────────────────────────────────────

@@ -142,40 +142,66 @@
 
     // ─── 4. Mobile Hamburger Menu Toggle ─────────────────────────────────────
     const menuToggle = document.getElementById('mobile-menu-toggle');
+    const menuClose = document.getElementById('mobile-menu-close');
     const navMenu = document.getElementById('nav-menu');
+    const navBackdrop = document.getElementById('nav-backdrop');
 
     if (menuToggle && navMenu) {
-      const closeMenu = () => {
-        navMenu.classList.remove('open', 'active');
-        menuToggle.classList.remove('active');
-        menuToggle.setAttribute('aria-expanded', 'false');
-        const icon = menuToggle.querySelector('i');
-        if (icon) {
-          icon.classList.remove('fa-xmark');
-          icon.classList.add('fa-bars');
-        }
-      };
-
-      menuToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = navMenu.classList.toggle('open');
+      const setMenuState = (isOpen) => {
+        navMenu.classList.toggle('open', isOpen);
         navMenu.classList.toggle('active', isOpen);
         menuToggle.classList.toggle('active', isOpen);
+        document.body.classList.toggle('menu-open', isOpen);
+        if (navBackdrop) navBackdrop.classList.toggle('open', isOpen);
         menuToggle.setAttribute('aria-expanded', String(isOpen));
         const icon = menuToggle.querySelector('i');
         if (icon) {
           icon.classList.toggle('fa-bars', !isOpen);
           icon.classList.toggle('fa-xmark', isOpen);
         }
+      };
+
+      const closeMenu = () => setMenuState(false);
+
+      menuToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = !navMenu.classList.contains('open');
+        setMenuState(willOpen);
       });
+
+      if (menuClose) {
+        menuClose.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeMenu();
+        });
+      }
+
+      if (navBackdrop) {
+        navBackdrop.addEventListener('click', closeMenu);
+      }
 
       // Mobile dropdown accordion toggle
       navMenu.querySelectorAll('.has-dropdown > .dropdown-toggle').forEach((toggle) => {
         toggle.addEventListener('click', (e) => {
           if (window.innerWidth <= 992) {
             e.preventDefault();
+            e.stopPropagation();
             const parent = toggle.closest('.has-dropdown');
-            if (parent) parent.classList.toggle('dropdown-open');
+            if (parent) {
+              const opened = parent.classList.toggle('open');
+              toggle.setAttribute('aria-expanded', String(opened));
+            }
+          }
+        });
+      });
+
+      // Close drawer when selecting a destination link on mobile
+      navMenu.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 992) {
+            closeMenu();
           }
         });
       });
@@ -192,6 +218,12 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+          closeMenu();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 992 && navMenu.classList.contains('open')) {
           closeMenu();
         }
       });

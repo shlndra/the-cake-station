@@ -1,5 +1,5 @@
 const express = require('express');
-const session = require('express-session');
+const cookieSession = require('cookie-session');
 const compression = require('compression');
 const helmet = require('helmet');
 const path = require('path');
@@ -51,25 +51,26 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(uploadDir));
 
-// Sessions
+// Trust Vercel / reverse-proxy headers for HTTPS cookies
+app.set('trust proxy', 1);
+
+// Sessions (stateless signed cookie so auth & cart persist across Vercel serverless instances)
 app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'thecakestation-secret-key-2024',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      httpOnly: true,
-      sameSite: 'lax',
-    },
+  cookieSession({
+    name: 'tcs_session',
+    keys: [process.env.SESSION_SECRET || 'thecakestation-secret-key-2024'],
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    httpOnly: true,
+    sameSite: 'lax',
   })
 );
 
 // Make session cart & user info available to all views
 app.use((req, res, next) => {
-  res.locals.cart = req.session.cart || [];
-  res.locals.cartCount = (req.session.cart || []).reduce((sum, item) => sum + item.quantity, 0);
-  res.locals.isAdmin = !!req.session.adminId;
+  const sess = req.session || {};
+  res.locals.cart = sess.cart || [];
+  res.locals.cartCount = (sess.cart || []).reduce((sum, item) => sum + item.quantity, 0);
+  res.locals.isAdmin = !!sess.adminId;
   next();
 });
 
