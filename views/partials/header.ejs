@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Cake Station — Freshly baked birthday, wedding, anniversary, designer, photo, and custom theme cakes in Wazirabad, India.">
+  <title><%= typeof title !== 'undefined' ? title : 'The Cake Station — Freshly Baked Happiness' %></title>
+
+  <!-- Google Fonts: Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <div class="container announcement-inner">
+      <span>
+        <i class="fa-solid fa-cake-candles"></i>
+        Freshly Baked Happiness in Wazirabad, Sector 52, Gurugram | ₹200–₹400 | Call/WhatsApp: <a href="tel:+917982079958" style="color:inherit;text-decoration:underline;">079820 79958</a> | Closes 10:30 PM
+      </span>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container navbar">
+      <a href="/" class="logo">🎂 The Cake Station</a>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="/" class="nav-link">Home</a>
+          </li>
+
+          <li class="nav-item has-dropdown">
+            <a href="/cakes" class="nav-link dropdown-toggle">
+              Our Cakes <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+            </a>
+            <ul class="dropdown-menu">
+              <li><a href="/cakes" class="dropdown-link">All Cakes</a></li>
+              <li><a href="/cakes/birthday" class="dropdown-link">Birthday Cakes</a></li>
+              <li><a href="/cakes/wedding" class="dropdown-link">Wedding Cakes</a></li>
+              <li><a href="/cakes/anniversary" class="dropdown-link">Anniversary Cakes</a></li>
+              <li><a href="/cakes/chocolate" class="dropdown-link">Chocolate Cakes</a></li>
+              <li><a href="/cakes/designer" class="dropdown-link">Designer Cakes</a></li>
+              <li><a href="/cakes/photo" class="dropdown-link">Photo Cakes</a></li>
+              <li><a href="/cakes/theme" class="dropdown-link">Theme Cakes</a></li>
+              <li><a href="/cakes/cupcakes-pastries" class="dropdown-link">Cupcakes and Pastries</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a href="/custom-order" class="nav-link">Custom Order</a>
+          </li>
+          <li class="nav-item">
+            <a href="/gallery" class="nav-link">Gallery</a>
+          </li>
+          <li class="nav-item">
+            <a href="/about" class="nav-link">About Us</a>
+          </li>
+          <li class="nav-item">
+            <a href="/reviews" class="nav-link">Reviews</a>
+          </li>
+          <li class="nav-item">
+            <a href="/contact" class="nav-link">Contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/cart" class="cart-link" aria-label="View shopping cart">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="cart-badge" id="cart-badge"><%= typeof cartCount !== 'undefined' ? cartCount : 0 %></span>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          id="mobile-menu-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">

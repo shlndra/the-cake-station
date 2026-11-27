@@ -1,0 +1,269 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <span class="hero-badge"><i class="fa-solid fa-sparkles"></i> Wazirabad's Artisanal Bakery</span>
+      <h1 class="hero-title">Making Every Celebration Sweeter.</h1>
+      <p class="hero-subtitle">
+        Beautifully crafted cakes for your unforgettable moments.
+      </p>
+      <div class="hero-actions">
+        <a href="/cakes" class="btn btn-primary">
+          <i class="fa-solid fa-cake-candles"></i> Explore Our Cakes
+        </a>
+        <a href="/custom-order" class="btn btn-secondary">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Order Now
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-cake-showcase">
+        <div class="hero-cake-frame">
+          <img
+            src="/images/hero-cake.jpg"
+            alt="Signature Celebration Cake from The Cake Station"
+            class="hero-cake-img"
+            onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+          >
+          <div class="img-fallback hero-cake-fallback" style="display: none;">
+            <i class="fa-solid fa-cake-candles"></i>
+            <span>The Cake Station</span>
+            <small>Freshly Baked in Wazirabad</small>
+          </div>
+        </div>
+        <div class="hero-floating-tag">
+          <i class="fa-solid fa-heart"></i>
+          <span>Baked Fresh Daily</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Cake Categories Grid -->
+<section class="section categories-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Browse by Occasion</span>
+      <h2 class="section-title">Our Cake Categories</h2>
+      <p class="section-subtitle">Find the perfect centrepiece for birthdays, weddings, anniversaries, and everyday treats.</p>
+    </div>
+
+    <%
+      const categoryIcons = {
+        birthday: 'fa-cake-candles',
+        wedding: 'fa-rings-wedding',
+        anniversary: 'fa-heart',
+        chocolate: 'fa-cookie-bite',
+        designer: 'fa-wand-magic-sparkles',
+        photo: 'fa-camera-retro',
+        theme: 'fa-star',
+        'cupcakes-pastries': 'fa-cupcake'
+      };
+      const defaultCategories = [
+        'birthday', 'wedding', 'anniversary', 'chocolate',
+        'designer', 'photo', 'theme', 'cupcakes-pastries'
+      ];
+      const catList = (typeof categoryLabels !== 'undefined' && categoryLabels)
+        ? Object.keys(categoryLabels)
+        : (Array.isArray(categories) && categories.length ? categories : defaultCategories);
+    %>
+
+    <div class="categories-grid">
+      <% catList.forEach(function(slug) { %>
+        <%
+          const label = (typeof categoryLabels !== 'undefined' && categoryLabels[slug])
+            ? categoryLabels[slug]
+            : slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          const iconClass = categoryIcons[slug] || 'fa-cake-candles';
+        %>
+        <a href="/cakes/<%= slug %>" class="category-card">
+          <div class="category-icon">
+            <i class="fa-solid <%= iconClass %>"></i>
+          </div>
+          <h3 class="category-name"><%= label %></h3>
+          <span class="category-link-text">Explore <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- Best-Selling Cakes Section -->
+<section class="section featured-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Customer Favourites</span>
+      <h2 class="section-title">Best-Selling Cakes</h2>
+      <p class="section-subtitle">Handcrafted with love, customizable flavours, and rich frostings.</p>
+    </div>
+
+    <% if (typeof featuredProducts !== 'undefined' && featuredProducts && featuredProducts.length > 0) { %>
+      <div class="products-grid">
+        <% featuredProducts.forEach(function(p) { %>
+          <%
+            const catLabel = (typeof categoryLabels !== 'undefined' && categoryLabels[p.category])
+              ? categoryLabels[p.category]
+              : p.category;
+          %>
+          <article class="product-card">
+            <a href="/cake/<%= p.id %>" class="product-image-wrap">
+              <% if (p.image) { %>
+                <img
+                  src="<%= p.image %>"
+                  alt="<%= p.name %>"
+                  class="product-image"
+                  loading="lazy"
+                  onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+                >
+                <div class="img-fallback product-img-fallback" style="display: none;">
+                  <i class="fa-solid fa-cake-candles"></i>
+                  <span><%= p.name %></span>
+                </div>
+              <% } else { %>
+                <div class="img-fallback product-img-fallback">
+                  <i class="fa-solid fa-cake-candles"></i>
+                  <span><%= p.name %></span>
+                </div>
+              <% } %>
+              <span class="product-category-badge"><%= catLabel %></span>
+            </a>
+
+            <div class="product-body">
+              <h3 class="product-title">
+                <a href="/cake/<%= p.id %>"><%= p.name %></a>
+              </h3>
+              <p class="product-price">Starting from <strong>₹<%= p.price %></strong></p>
+
+              <div class="product-actions">
+                <a href="/cake/<%= p.id %>" class="btn btn-outline btn-sm">
+                  View &amp; Customize
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm add-to-cart-btn"
+                  data-id="<%= p.id %>"
+                  data-name="<%= p.name %>"
+                  data-price="<%= p.price %>"
+                  data-image="<%= p.image || '' %>"
+                >
+                  <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+                </button>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fa-solid fa-cake-candles"></i>
+        <p>Our featured cakes menu is being updated. Browse all cakes or place a custom order!</p>
+        <a href="/cakes" class="btn btn-primary">View All Cakes</a>
+      </div>
+    <% } %>
+
+    <div class="section-footer-cta">
+      <a href="/cakes" class="btn btn-secondary">View All Cakes <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- Customized Cake CTA Section -->
+<section class="section custom-cta-section">
+  <div class="container">
+    <div class="custom-cta-card">
+      <div class="custom-cta-content">
+        <span class="section-eyebrow">Made Just For You</span>
+        <h2 class="custom-cta-title">Have a Dream Cake in Mind?</h2>
+        <p class="custom-cta-text">
+          Share your theme, flavour, weight, and reference photo with us. We craft bespoke birthday, wedding, and celebration cakes tailored to your event.
+        </p>
+        <a href="/custom-order" class="btn btn-primary">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Request a Custom Cake
+        </a>
+      </div>
+      <div class="custom-cta-visual">
+        <div class="custom-cta-badge">
+          <i class="fa-solid fa-palette"></i>
+          <span>100% Custom Designs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Customer Testimonials Section -->
+<section class="section testimonials-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Sweet Words</span>
+      <h2 class="section-title">Customer Testimonials</h2>
+    </div>
+
+    <% if (typeof reviews !== 'undefined' && reviews && reviews.length > 0) { %>
+      <div class="reviews-grid">
+        <% reviews.forEach(function(r) { %>
+          <article class="review-card">
+            <div class="review-stars" aria-label="<%= r.rating %> out of 5 stars">
+              <% for (let i = 1; i <= 5; i++) { %>
+                <i class="fa-<%= i <= r.rating ? 'solid' : 'regular' %> fa-star"></i>
+              <% } %>
+            </div>
+            <p class="review-text">"<%= r.review_text %>"</p>
+            <div class="review-author">
+              <span class="review-author-name"><%= r.customer_name %></span>
+              <span class="review-verified"><i class="fa-solid fa-circle-check"></i> Verified Review</span>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <div class="section-footer-cta">
+        <a href="/reviews" class="btn btn-outline">Read &amp; Write Reviews</a>
+      </div>
+    <% } else { %>
+      <div class="empty-state reviews-empty">
+        <i class="fa-regular fa-comments"></i>
+        <p>Verified customer reviews will appear here once approved. Have you ordered from us? Share your feedback!</p>
+        <a href="/reviews" class="btn btn-primary">Share Your Feedback</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Contact & Location Summary Section -->
+<section class="section location-summary-section">
+  <div class="container">
+    <div class="location-summary-card">
+      <div class="location-info">
+        <span class="section-eyebrow">Visit Us</span>
+        <h2 class="section-title">The Cake Station — Wazirabad</h2>
+        <ul class="location-details">
+          <li>
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Near Mata Chowk, Wazirabad, Sector 52, Gurugram, Haryana 122003</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-clock"></i>
+            <span>Open Daily · Closes 10:30 PM (Takeaway &amp; Delivery)</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-phone"></i>
+            <span><a href="tel:+917982079958" style="color:inherit;">079820 79958</a></span>
+          </li>
+          <li>
+            <i class="fa-solid fa-star"></i>
+            <span>4.9 ★ (69 Reviews on Google) · ₹200–₹400</span>
+          </li>
+        </ul>
+        <a href="/contact" class="btn btn-primary">
+          <i class="fa-solid fa-map-location-dot"></i> Contact &amp; Directions
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

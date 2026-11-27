@@ -1,0 +1,287 @@
+<%- include('partials/header') %>
+
+<style>
+  .confirmation-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    color: #2d1e1a;
+  }
+  .confirmation-card {
+    background: #ffffff;
+    border: 1px solid #f1e4de;
+    border-radius: 18px;
+    padding: 2.25rem;
+    box-shadow: 0 6px 24px rgba(45, 30, 26, 0.06);
+  }
+  @media (max-width: 600px) {
+    .confirmation-card {
+      padding: 1.4rem;
+    }
+  }
+  .confirmation-hero {
+    text-align: center;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid #f1e4de;
+    margin-bottom: 1.75rem;
+  }
+  .success-icon-wrap {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #ecfdf5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirmation-hero h1 {
+    margin: 0 0 0.65rem;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #2d1e1a;
+  }
+  .order-number-badge {
+    display: inline-block;
+    background: #fdf2f8;
+    border: 1px solid #fbcfe8;
+    color: #be123c;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    margin-top: 0.25rem;
+  }
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 640px) {
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .detail-box {
+    background: #fffaf7;
+    border: 1px solid #f1e4de;
+    border-radius: 12px;
+    padding: 1.15rem;
+  }
+  .detail-box h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #9f1239;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .detail-box p {
+    margin: 0.35rem 0;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: #3e2b26;
+  }
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.25rem;
+  }
+  .items-table th,
+  .items-table td {
+    text-align: left;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid #f1e4de;
+    font-size: 0.94rem;
+  }
+  .items-table th {
+    color: #7c6862;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+  }
+  .items-table td.num,
+  .items-table th.num {
+    text-align: right;
+  }
+  .totals-block {
+    max-width: 320px;
+    margin-left: auto;
+    margin-bottom: 1.75rem;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    font-size: 0.96rem;
+  }
+  .totals-row.grand-total {
+    border-top: 1px solid #e5d5ce;
+    margin-top: 0.45rem;
+    padding-top: 0.65rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2d1e1a;
+  }
+  .confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    padding-top: 1rem;
+    border-top: 1px solid #f1e4de;
+  }
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #16a34a;
+    color: #ffffff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-whatsapp:hover {
+    background: #15803d;
+  }
+  .btn-continue {
+    display: inline-flex;
+    align-items: center;
+    background: #e11d48;
+    color: #ffffff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-continue:hover {
+    background: #be123c;
+  }
+</style>
+
+<%
+  const items = Array.isArray(order.itemsList) ? order.itemsList : [];
+  const paymentLabels = {
+    cod: 'Cash on Delivery',
+    upi: 'UPI Payment',
+    online: 'Online Payment (Subject to owner confirmation)'
+  };
+  const paymentDisplay = paymentLabels[order.payment_method] || order.payment_method || 'Cash on Delivery';
+
+  const itemsSummaryText = items.map(function(it) {
+    const opts = [it.flavour, it.weight].filter(Boolean).join(', ');
+    return `- ${it.name}${opts ? ' (' + opts + ')' : ''} x${it.quantity}: Rs.${Number(it.price) * Number(it.quantity)}`;
+  }).join('\n');
+
+  const waMessage = [
+    `Hello The Cake Station! I just placed an order.`,
+    `Order Number: ${order.order_number}`,
+    `Name: ${order.customer_name}`,
+    `Phone: ${order.customer_phone}`,
+    order.delivery_date ? `Delivery Date: ${order.delivery_date}` : '',
+    order.delivery_address ? `Address: ${order.delivery_address}` : '',
+    `Payment: ${paymentDisplay}`,
+    `Items:\n${itemsSummaryText}`,
+    `Total: Rs.${order.total}`,
+    order.notes ? `Notes: ${order.notes}` : ''
+  ].filter(Boolean).join('\n');
+
+  const waUrl = 'https://wa.me/917982079958?text=' + encodeURIComponent(waMessage);
+%>
+
+<main class="confirmation-page">
+  <div class="confirmation-card">
+    <div class="confirmation-hero">
+      <div class="success-icon-wrap" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h1>Thank You! Order Confirmed</h1>
+      <p style="color:#6b5853;margin:0 0 0.75rem;">We have received your order and will start preparing it fresh for you.</p>
+      <div class="order-number-badge">Order # <%= order.order_number %></div>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-box">
+        <h2>Customer &amp; Delivery</h2>
+        <p><strong>Name:</strong> <%= order.customer_name %></p>
+        <% if (order.customer_email) { %>
+          <p><strong>Email:</strong> <%= order.customer_email %></p>
+        <% } %>
+        <p><strong>Phone:</strong> <%= order.customer_phone %></p>
+        <% if (order.delivery_date) { %>
+          <p><strong>Delivery Date:</strong> <%= order.delivery_date %></p>
+        <% } %>
+        <% if (order.delivery_address) { %>
+          <p><strong>Address:</strong> <%= order.delivery_address %></p>
+        <% } %>
+      </div>
+
+      <div class="detail-box">
+        <h2>Payment &amp; Notes</h2>
+        <p><strong>Payment Method:</strong> <%= paymentDisplay %></p>
+        <p><strong>Order Status:</strong> <span style="text-transform:capitalize;"><%= order.status || 'pending' %></span></p>
+        <% if (order.notes) { %>
+          <p><strong>Notes / Cake Message:</strong> <%= order.notes %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">Itemized Summary</h2>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="num">Qty</th>
+          <th class="num">Price</th>
+          <th class="num">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(function(item) { %>
+          <tr>
+            <td>
+              <strong><%= item.name %></strong>
+              <% if (item.flavour || item.weight) { %>
+                <div style="font-size:0.83rem;color:#7c6862;"><%= [item.flavour, item.weight].filter(Boolean).join(' • ') %></div>
+              <% } %>
+            </td>
+            <td class="num"><%= item.quantity %></td>
+            <td class="num">₹<%= Number(item.price).toLocaleString('en-IN') %></td>
+            <td class="num"><strong>₹<%= (Number(item.price) * Number(item.quantity)).toLocaleString('en-IN') %></strong></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <div class="totals-block">
+      <div class="totals-row">
+        <span>Subtotal</span>
+        <span>₹<%= Number(order.subtotal).toLocaleString('en-IN') %></span>
+      </div>
+      <div class="totals-row">
+        <span>Delivery Fee</span>
+        <span><%= Number(order.delivery_fee) === 0 ? 'Free' : '₹' + Number(order.delivery_fee).toLocaleString('en-IN') %></span>
+      </div>
+      <div class="totals-row grand-total">
+        <span>Total</span>
+        <span>₹<%= Number(order.total).toLocaleString('en-IN') %></span>
+      </div>
+    </div>
+
+    <div class="confirmation-actions">
+      <a href="<%= waUrl %>" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+        Send Details on WhatsApp
+      </a>
+      <a href="/cakes" class="btn-continue">Continue Shopping</a>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

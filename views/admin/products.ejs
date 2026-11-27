@@ -1,0 +1,336 @@
+<%- include('partials/admin-header', { activePage: 'products' }) %>
+
+<%
+  const categories = [
+    { value: 'birthday', label: 'Birthday' },
+    { value: 'wedding', label: 'Wedding' },
+    { value: 'anniversary', label: 'Anniversary' },
+    { value: 'chocolate', label: 'Chocolate' },
+    { value: 'designer', label: 'Designer' },
+    { value: 'photo', label: 'Photo' },
+    { value: 'theme', label: 'Theme' },
+    { value: 'cupcakes-pastries', label: 'Cupcakes & Pastries' }
+  ];
+%>
+
+<div class="page-header">
+  <div>
+    <h1>Products</h1>
+    <p class="page-subtitle">Add, edit, or toggle availability of cakes and pastries</p>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="openAddProductModal()">+ Add Product</button>
+</div>
+
+<div class="card">
+  <% if (products && products.length > 0) { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function (product) { %>
+            <tr id="product-row-<%= product.id %>">
+              <td>
+                <% if (product.image) { %>
+                  <img src="<%= product.image %>" alt="<%= product.name %>" class="thumb-img">
+                <% } else { %>
+                  <div class="thumb-img" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#9CA3AF;">No img</div>
+                <% } %>
+              </td>
+              <td>
+                <strong><%= product.name %></strong>
+                <% if (product.featured) { %>
+                  <span class="badge badge-rose" style="margin-left: 0.35rem;">Featured</span>
+                <% } %>
+              </td>
+              <td><span style="text-transform: capitalize;"><%= (product.category || '').replace(/-/g, ' & ') %></span></td>
+              <td>&#8377;<%= Number(product.price || 0).toFixed(2) %></td>
+              <td>
+                <label class="toggle-switch" title="Toggle availability">
+                  <input
+                    type="checkbox"
+                    <%= product.available ? 'checked' : '' %>
+                    onchange="toggleAvailability(<%= product.id %>, this)"
+                  >
+                  <span class="toggle-slider"></span>
+                </label>
+              </td>
+              <td>
+                <div style="display: flex; gap: 0.45rem;">
+                  <button type="button" class="btn btn-sm btn-secondary" onclick="openEditProductModal(<%= product.id %>)">Edit</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="deleteProduct(<%= product.id %>, '<%= product.name.replace(/'/g, "\\'") %>')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">No products found. Click "+ Add Product" to create one.</div>
+  <% } %>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-backdrop" id="addProductModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Add New Product</h3>
+      <button type="button" class="modal-close" onclick="closeModal('addProductModal')">&times;</button>
+    </div>
+    <form id="addProductForm" enctype="multipart/form-data">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="addName">Product Name *</label>
+            <input type="text" id="addName" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addCategory">Category *</label>
+            <select id="addCategory" name="category" class="form-control" required>
+              <% categories.forEach(function (cat) { %>
+                <option value="<%= cat.value %>"><%= cat.label %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addPrice">Base Price (&#8377;) *</label>
+            <input type="number" step="0.01" min="0" id="addPrice" name="price" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addImage">Product Image</label>
+            <input type="file" id="addImage" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="addDescription">Description</label>
+            <textarea id="addDescription" name="description" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addFlavours">Flavours (comma-separated)</label>
+            <input type="text" id="addFlavours" class="form-control" placeholder="Vanilla, Chocolate, Red Velvet">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="addWeights">Weights (comma-separated)</label>
+            <input type="text" id="addWeights" class="form-control" placeholder="0.5 kg, 1 kg, 2 kg">
+          </div>
+          <div class="form-group full-width">
+            <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;cursor:pointer;">
+              <input type="checkbox" id="addFeatured" name="featured">
+              <span>Mark as Featured Product</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-backdrop" id="editProductModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Product</h3>
+      <button type="button" class="modal-close" onclick="closeModal('editProductModal')">&times;</button>
+    </div>
+    <form id="editProductForm" enctype="multipart/form-data">
+      <input type="hidden" id="editId">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="editName">Product Name *</label>
+            <input type="text" id="editName" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editCategory">Category *</label>
+            <select id="editCategory" name="category" class="form-control" required>
+              <% categories.forEach(function (cat) { %>
+                <option value="<%= cat.value %>"><%= cat.label %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editPrice">Base Price (&#8377;) *</label>
+            <input type="number" step="0.01" min="0" id="editPrice" name="price" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editImage">Replace Image (optional)</label>
+            <input type="file" id="editImage" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="editDescription">Description</label>
+            <textarea id="editDescription" name="description" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editFlavours">Flavours (comma-separated)</label>
+            <input type="text" id="editFlavours" class="form-control" placeholder="Vanilla, Chocolate">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editWeights">Weights (comma-separated)</label>
+            <input type="text" id="editWeights" class="form-control" placeholder="0.5 kg, 1 kg, 2 kg">
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;cursor:pointer;">
+              <input type="checkbox" id="editFeatured">
+              <span>Featured Product</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;cursor:pointer;">
+              <input type="checkbox" id="editAvailable">
+              <span>Available</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editProductModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const productsData = <%- JSON.stringify(products || []).replace(/</g, '\\u003c') %>;
+
+  function parseJsonList(val) {
+    if (!val) return '';
+    try {
+      const arr = typeof val === 'string' ? JSON.parse(val) : val;
+      return Array.isArray(arr) ? arr.join(', ') : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function toJsonArrayString(csv) {
+    const arr = (csv || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    return JSON.stringify(arr);
+  }
+
+  function openAddProductModal() {
+    document.getElementById('addProductForm').reset();
+    openModal('addProductModal');
+  }
+
+  function openEditProductModal(id) {
+    const product = productsData.find(function (p) { return p.id === id; });
+    if (!product) return;
+
+    document.getElementById('editId').value = product.id;
+    document.getElementById('editName').value = product.name || '';
+    document.getElementById('editCategory').value = product.category || 'birthday';
+    document.getElementById('editPrice').value = product.price || 0;
+    document.getElementById('editDescription').value = product.description || '';
+    document.getElementById('editFlavours').value = parseJsonList(product.flavours);
+    document.getElementById('editWeights').value = parseJsonList(product.weights);
+    document.getElementById('editFeatured').checked = !!product.featured;
+    document.getElementById('editAvailable').checked = !!product.available;
+    document.getElementById('editImage').value = '';
+
+    openModal('editProductModal');
+  }
+
+  document.getElementById('addProductForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('name', document.getElementById('addName').value.trim());
+    formData.append('category', document.getElementById('addCategory').value);
+    formData.append('price', document.getElementById('addPrice').value);
+    formData.append('description', document.getElementById('addDescription').value.trim());
+    formData.append('flavours', toJsonArrayString(document.getElementById('addFlavours').value));
+    formData.append('weights', toJsonArrayString(document.getElementById('addWeights').value));
+    formData.append('featured', document.getElementById('addFeatured').checked ? 'true' : 'false');
+
+    const fileInput = document.getElementById('addImage');
+    if (fileInput.files[0]) {
+      formData.append('image', fileInput.files[0]);
+    }
+
+    try {
+      const res = await fetch('/admin/products', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to add product');
+      showToast(data.message || 'Product added!', 'success');
+      closeModal('addProductModal');
+      setTimeout(function () { window.location.reload(); }, 600);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('editProductForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const formData = new FormData();
+    formData.append('name', document.getElementById('editName').value.trim());
+    formData.append('category', document.getElementById('editCategory').value);
+    formData.append('price', document.getElementById('editPrice').value);
+    formData.append('description', document.getElementById('editDescription').value.trim());
+    formData.append('flavours', toJsonArrayString(document.getElementById('editFlavours').value));
+    formData.append('weights', toJsonArrayString(document.getElementById('editWeights').value));
+    formData.append('featured', document.getElementById('editFeatured').checked ? 'true' : 'false');
+    formData.append('available', document.getElementById('editAvailable').checked ? 'true' : 'false');
+
+    const fileInput = document.getElementById('editImage');
+    if (fileInput.files[0]) {
+      formData.append('image', fileInput.files[0]);
+    }
+
+    try {
+      const res = await fetch('/admin/products/' + id, { method: 'PUT', body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update product');
+      showToast(data.message || 'Product updated!', 'success');
+      closeModal('editProductModal');
+      setTimeout(function () { window.location.reload(); }, 600);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  async function toggleAvailability(id, checkbox) {
+    const available = checkbox.checked ? 'true' : 'false';
+    try {
+      const res = await fetch('/admin/products/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ available: available })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Update failed');
+      showToast('Availability updated.', 'success');
+    } catch (err) {
+      checkbox.checked = !checkbox.checked;
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function deleteProduct(id, name) {
+    if (!confirm('Delete "' + name + '"? This cannot be undone.')) return;
+    try {
+      const res = await fetch('/admin/products/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to delete product');
+      const row = document.getElementById('product-row-' + id);
+      if (row) row.remove();
+      showToast(data.message || 'Product deleted.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+</script>
+
+<%- include('partials/admin-footer') %>

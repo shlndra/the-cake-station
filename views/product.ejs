@@ -1,0 +1,260 @@
+<%- include('partials/header') %>
+
+<!-- Breadcrumb -->
+<section class="breadcrumb-bar">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/cakes">Our Cakes</a>
+      <span>/</span>
+      <a href="/cakes/<%= product.category %>"><%= product.category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) %></a>
+      <span>/</span>
+      <span><%= product.name %></span>
+    </nav>
+  </div>
+</section>
+
+<!-- Product Detail Section -->
+<section class="section product-detail-section">
+  <div class="container">
+    <div class="product-detail-grid" id="product-detail" data-product-id="<%= product.id %>" data-base-price="<%= product.price %>">
+      <!-- Left: Product Image -->
+      <div class="product-detail-media">
+        <div class="product-detail-image-frame">
+          <% if (product.image) { %>
+            <img
+              src="<%= product.image %>"
+              alt="<%= product.name %>"
+              class="product-detail-image"
+              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+            >
+            <div class="img-fallback product-detail-fallback" style="display: none;">
+              <svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M12 34C12 29.5817 15.5817 26 20 26H44C48.4183 26 52 29.5817 52 34V50C52 52.2091 50.2091 54 48 54H16C13.7909 54 12 52.2091 12 50V34Z" fill="#FADADD" stroke="#D4869C" stroke-width="2.5"/>
+                <path d="M12 36C16 39 20 39 24 36C28 33 36 33 40 36C44 39 48 39 52 36" stroke="#E8A0BF" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="29" y="14" width="6" height="12" rx="2" fill="#FFF5E4" stroke="#D4A373" stroke-width="2"/>
+                <path d="M32 6C34 9 35 11 32 14C29 11 30 9 32 6Z" fill="#D4A373"/>
+              </svg>
+              <span><%= product.name %></span>
+              <small>Freshly Baked by The Cake Station</small>
+            </div>
+          <% } else { %>
+            <div class="img-fallback product-detail-fallback">
+              <svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M12 34C12 29.5817 15.5817 26 20 26H44C48.4183 26 52 29.5817 52 34V50C52 52.2091 50.2091 54 48 54H16C13.7909 54 12 52.2091 12 50V34Z" fill="#FADADD" stroke="#D4869C" stroke-width="2.5"/>
+                <path d="M12 36C16 39 20 39 24 36C28 33 36 33 40 36C44 39 48 39 52 36" stroke="#E8A0BF" stroke-width="2.5" stroke-linecap="round"/>
+                <rect x="29" y="14" width="6" height="12" rx="2" fill="#FFF5E4" stroke="#D4A373" stroke-width="2"/>
+                <path d="M32 6C34 9 35 11 32 14C29 11 30 9 32 6Z" fill="#D4A373"/>
+              </svg>
+              <span><%= product.name %></span>
+              <small>Freshly Baked by The Cake Station</small>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Right: Product Info & Customizer -->
+      <div class="product-detail-info">
+        <span class="product-category-pill">
+          <%= product.category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) %>
+        </span>
+
+        <h1 class="product-detail-title"><%= product.name %></h1>
+
+        <div class="product-detail-price-row">
+          <span class="price-label">Price:</span>
+          <span class="product-detail-price" id="product-price">₹<%= product.price %></span>
+          <span class="price-note">(Base starting price)</span>
+        </div>
+
+        <% if (product.description) { %>
+          <p class="product-detail-desc"><%= product.description %></p>
+        <% } %>
+
+        <!-- Flavour Selector -->
+        <% if (product.flavoursList && product.flavoursList.length > 0) { %>
+          <div class="option-group">
+            <label class="option-label">Select Flavour:</label>
+            <div class="option-pills" id="flavour-options">
+              <% product.flavoursList.forEach(function(flavour, idx) { %>
+                <button
+                  type="button"
+                  class="option-pill <%= idx === 0 ? 'active' : '' %>"
+                  data-flavour="<%= flavour %>"
+                >
+                  <%= flavour %>
+                </button>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Weight Selector (with dynamic price multiplier) -->
+        <% if (product.weightsList && product.weightsList.length > 0) { %>
+          <div class="option-group">
+            <label class="option-label">Select Weight:</label>
+            <div class="option-pills" id="weight-options">
+              <%
+                const weightMultipliers = {
+                  '0.5 kg': 1,
+                  '1 kg': 1.8,
+                  '1.5 kg': 2.6,
+                  '2 kg': 3.4,
+                  '3 kg': 5
+                };
+              %>
+              <% product.weightsList.forEach(function(weight, idx) { %>
+                <%
+                  const normalized = weight.trim().toLowerCase();
+                  const mult = weightMultipliers[normalized] || (parseFloat(normalized) ? parseFloat(normalized) * 2 : 1);
+                %>
+                <button
+                  type="button"
+                  class="option-pill <%= idx === 0 ? 'active' : '' %>"
+                  data-weight="<%= weight %>"
+                  data-multiplier="<%= mult %>"
+                >
+                  <%= weight %>
+                </button>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Customization Note -->
+        <div class="option-group">
+          <label for="custom-note" class="option-label">Customization / Message on Cake (Optional):</label>
+          <input
+            type="text"
+            id="custom-note"
+            class="form-control"
+            placeholder="e.g., Happy Birthday Aarav! Eggless preferred"
+            maxlength="120"
+          >
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="option-group">
+          <label for="qty-input" class="option-label">Quantity:</label>
+          <div class="qty-selector">
+            <button type="button" class="qty-btn" id="qty-minus" aria-label="Decrease quantity">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <input type="number" id="qty-input" class="qty-input" value="1" min="1" max="20" readonly>
+            <button type="button" class="qty-btn" id="qty-plus" aria-label="Increase quantity">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="product-detail-actions">
+          <button
+            type="button"
+            class="btn btn-primary btn-lg"
+            id="product-add-to-cart"
+            data-id="<%= product.id %>"
+            data-name="<%= product.name %>"
+            data-price="<%= product.price %>"
+            data-image="<%= product.image || '' %>"
+          >
+            <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+          </button>
+
+          <a
+            href="https://wa.me/917982079958?text=<%= encodeURIComponent('Hi The Cake Station! I would like to order: ' + product.name + ' (Starting ₹' + product.price + ').') %>"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-whatsapp btn-lg"
+            id="whatsapp-order-btn"
+          >
+            <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Verified Product Reviews -->
+<section class="section product-reviews-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Customer Reviews</h2>
+    </div>
+
+    <% if (typeof reviews !== 'undefined' && reviews && reviews.length > 0) { %>
+      <div class="reviews-grid">
+        <% reviews.forEach(function(r) { %>
+          <article class="review-card">
+            <div class="review-stars" aria-label="<%= r.rating %> out of 5 stars">
+              <% for (let i = 1; i <= 5; i++) { %>
+                <i class="fa-<%= i <= r.rating ? 'solid' : 'regular' %> fa-star"></i>
+              <% } %>
+            </div>
+            <p class="review-text">"<%= r.review_text %>"</p>
+            <div class="review-author">
+              <span class="review-author-name"><%= r.customer_name %></span>
+              <span class="review-verified"><i class="fa-solid fa-circle-check"></i> Verified Review</span>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fa-regular fa-star"></i>
+        <p>No verified reviews for this cake yet. Tried it? <a href="/reviews">Share your review!</a></p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Related Products -->
+<% if (typeof relatedProducts !== 'undefined' && relatedProducts && relatedProducts.length > 0) { %>
+  <section class="section related-products-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">You May Also Like</span>
+        <h2 class="section-title">Related Cakes</h2>
+      </div>
+
+      <div class="products-grid">
+        <% relatedProducts.forEach(function(rp) { %>
+          <article class="product-card">
+            <a href="/cake/<%= rp.id %>" class="product-image-wrap">
+              <% if (rp.image) { %>
+                <img
+                  src="<%= rp.image %>"
+                  alt="<%= rp.name %>"
+                  class="product-image"
+                  loading="lazy"
+                  onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+                >
+                <div class="img-fallback product-img-fallback" style="display: none;">
+                  <i class="fa-solid fa-cake-candles"></i>
+                  <span><%= rp.name %></span>
+                </div>
+              <% } else { %>
+                <div class="img-fallback product-img-fallback">
+                  <i class="fa-solid fa-cake-candles"></i>
+                  <span><%= rp.name %></span>
+                </div>
+              <% } %>
+            </a>
+            <div class="product-body">
+              <h3 class="product-title"><a href="/cake/<%= rp.id %>"><%= rp.name %></a></h3>
+              <p class="product-price">Starting from <strong>₹<%= rp.price %></strong></p>
+              <div class="product-actions">
+                <a href="/cake/<%= rp.id %>" class="btn btn-outline btn-sm">View &amp; Customize</a>
+              </div>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<script src="/js/product.js"></script>
+<%- include('partials/footer') %>

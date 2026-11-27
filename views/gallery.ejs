@@ -1,0 +1,145 @@
+<%- include('partials/header') %>
+
+<!-- Page Banner -->
+<section class="page-banner">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Gallery</span>
+    </nav>
+    <h1 class="page-title">Our Cake Gallery</h1>
+    <p class="page-subtitle">A showcase of handcrafted birthday, wedding, designer, and custom celebration cakes.</p>
+  </div>
+</section>
+
+<!-- Gallery Section -->
+<section class="section gallery-section">
+  <div class="container">
+    <!-- Filter Tabs -->
+    <div class="filter-pills gallery-filters" id="gallery-filters" role="tablist" aria-label="Filter gallery by category">
+      <button type="button" class="filter-pill active" data-filter="all">All</button>
+      <button type="button" class="filter-pill" data-filter="designer">Designer Cakes</button>
+      <button type="button" class="filter-pill" data-filter="birthday">Birthday Cakes</button>
+      <button type="button" class="filter-pill" data-filter="wedding">Wedding Cakes</button>
+      <button type="button" class="filter-pill" data-filter="customized">Customized Cakes</button>
+      <button type="button" class="filter-pill" data-filter="celebration">Celebration Cakes</button>
+    </div>
+
+    <!-- Gallery Grid -->
+    <% if (typeof images !== 'undefined' && images && images.length > 0) { %>
+      <div class="gallery-grid" id="gallery-grid">
+        <% images.forEach(function(img) { %>
+          <figure
+            class="gallery-item"
+            data-category="<%= (img.category || 'celebration').toLowerCase() %>"
+            data-src="<%= img.image %>"
+            data-caption="<%= img.caption || 'The Cake Station Creation' %>"
+          >
+            <div class="gallery-image-wrap">
+              <img
+                src="<%= img.image %>"
+                alt="<%= img.caption || 'Cake from The Cake Station' %>"
+                class="gallery-image"
+                loading="lazy"
+                onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+              >
+              <div class="img-fallback gallery-img-fallback" style="display: none;">
+                <i class="fa-solid fa-cake-candles"></i>
+                <span><%= img.caption || 'The Cake Station' %></span>
+              </div>
+
+              <figcaption class="gallery-caption-overlay">
+                <span class="gallery-caption-text"><%= img.caption || 'Handcrafted Cake' %></span>
+                <span class="gallery-zoom-icon"><i class="fa-solid fa-magnifying-glass-plus"></i></span>
+              </figcaption>
+            </div>
+          </figure>
+        <% }); %>
+      </div>
+
+      <div id="gallery-empty-filter" class="empty-state" style="display: none;">
+        <i class="fa-regular fa-images"></i>
+        <p>No gallery photos in this category yet.</p>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fa-regular fa-images"></i>
+        <p>Gallery photos are being updated. Check out our <a href="/cakes">cake catalog</a> or <a href="/custom-order">request a custom cake</a>!</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="lightbox-modal" id="gallery-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Image Preview">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+  <div class="lightbox-content">
+    <img src="" alt="" id="lightbox-img" class="lightbox-img">
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const filterBtns = document.querySelectorAll('#gallery-filters .filter-pill');
+    const items = document.querySelectorAll('#gallery-grid .gallery-item');
+    const emptyFilter = document.getElementById('gallery-empty-filter');
+    const lightbox = document.getElementById('gallery-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        let visibleCount = 0;
+
+        items.forEach((item) => {
+          const match = filter === 'all' || item.dataset.category === filter;
+          item.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+
+        if (emptyFilter) {
+          emptyFilter.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+      });
+    });
+
+    items.forEach((item) => {
+      item.addEventListener('click', () => {
+        const imgEl = item.querySelector('img');
+        if (!imgEl || imgEl.style.display === 'none') return;
+        lightboxImg.src = item.dataset.src;
+        lightboxImg.alt = item.dataset.caption || '';
+        lightboxCaption.textContent = item.dataset.caption || '';
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxImg.src = '';
+    }
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightbox) {
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

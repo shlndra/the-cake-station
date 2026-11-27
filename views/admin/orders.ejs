@@ -1,0 +1,160 @@
+<%- include('partials/admin-header', { activePage: 'orders' }) %>
+
+<%
+  const statuses = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'preparing', label: 'Preparing' },
+    { value: 'out_for_delivery', label: 'Out for Delivery' },
+    { value: 'delivered', label: 'Delivered' },
+    { value: 'cancelled', label: 'Cancelled' }
+  ];
+%>
+
+<div class="page-header">
+  <div>
+    <h1>Orders</h1>
+    <p class="page-subtitle">Track and update customer order statuses</p>
+  </div>
+</div>
+
+<div class="filter-tabs">
+  <a href="/admin/orders" class="filter-tab <%= !currentStatus ? 'active' : '' %>">All Orders</a>
+  <% statuses.forEach(function (st) { %>
+    <a href="/admin/orders?status=<%= st.value %>" class="filter-tab <%= currentStatus === st.value ? 'active' : '' %>"><%= st.label %></a>
+  <% }); %>
+</div>
+
+<div class="card">
+  <% if (orders && orders.length > 0) { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Delivery Date</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(function (order) { %>
+            <tr>
+              <td><strong><%= order.order_number %></strong></td>
+              <td>
+                <div><%= order.customer_name %></div>
+                <div style="font-size:0.78rem;color:#6B7280;"><%= order.customer_phone %></div>
+              </td>
+              <td><%= (order.itemsList || []).length %> item(s)</td>
+              <td><strong>&#8377;<%= Number(order.total || 0).toFixed(2) %></strong></td>
+              <td><%= order.delivery_date || '—' %></td>
+              <td>
+                <select class="status-select" onchange="updateOrderStatus(<%= order.id %>, this)">
+                  <% statuses.forEach(function (st) { %>
+                    <option value="<%= st.value %>" <%= order.status === st.value ? 'selected' : '' %>><%= st.label %></option>
+                  <% }); %>
+                </select>
+              </td>
+              <td>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="viewOrderDetails(<%= order.id %>)">View Details</button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">No orders found<%= currentStatus ? ' with status "' + currentStatus.replace(/_/g, ' ') + '"' : '' %>.</div>
+  <% } %>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal-backdrop" id="orderDetailsModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="orderModalTitle">Order Details</h3>
+      <button type="button" class="modal-close" onclick="closeModal('orderDetailsModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="orderModalBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('orderDetailsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ordersData = <%- JSON.stringify(orders || []).replace(/</g, '\\u003c') %>;
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function updateOrderStatus(id, selectEl) {
+    const status = selectEl.value;
+    try {
+      const res = await fetch('/admin/orders/' + id + '/status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: status })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update status');
+      const order = ordersData.find(function (o) { return o.id === id; });
+      if (order) order.status = status;
+      showToast(data.message || 'Order status updated.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function viewOrderDetails(id) {
+    const order = ordersData.find(function (o) { return o.id === id; });
+    if (!order) return;
+
+    document.getElementById('orderModalTitle').textContent = 'Order ' + order.order_number;
+
+    const itemsHtml = (order.itemsList || []).map(function (item) {
+      const qty = item.quantity || 1;
+      const price = Number(item.price || 0);
+      const meta = [item.flavour, item.weight].filter(Boolean).join(' • ');
+      return '<div style="display:flex;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid #F3F4F6;">' +
+        '<div>' +
+          '<div style="font-weight:600;">' + escapeHtml(item.name || 'Item') + ' &times; ' + qty + '</div>' +
+          (meta ? '<div style="font-size:0.8rem;color:#6B7280;">' + escapeHtml(meta) + '</div>' : '') +
+        '</div>' +
+        '<div style="font-weight:600;">&#8377;' + (price * qty).toFixed(2) + '</div>' +
+      '</div>';
+    }).join('') || '<p style="color:#6B7280;">No items recorded.</p>';
+
+    document.getElementById('orderModalBody').innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem;font-size:0.88rem;">' +
+        '<div><strong>Customer:</strong><br>' + escapeHtml(order.customer_name) + '</div>' +
+        '<div><strong>Phone:</strong><br>' + escapeHtml(order.customer_phone) + '</div>' +
+        '<div><strong>Email:</strong><br>' + escapeHtml(order.customer_email || '—') + '</div>' +
+        '<div><strong>Delivery Date:</strong><br>' + escapeHtml(order.delivery_date || '—') + '</div>' +
+        '<div style="grid-column:1/-1;"><strong>Delivery Address:</strong><br>' + escapeHtml(order.delivery_address || '—') + '</div>' +
+        '<div><strong>Payment Method:</strong><br>' + escapeHtml((order.payment_method || 'cod').toUpperCase()) + '</div>' +
+        '<div><strong>Status:</strong><br><span class="badge badge-' + escapeHtml(order.status) + '">' + escapeHtml((order.status || '').replace(/_/g, ' ')) + '</span></div>' +
+        (order.notes ? '<div style="grid-column:1/-1;"><strong>Notes:</strong><br>' + escapeHtml(order.notes) + '</div>' : '') +
+      '</div>' +
+      '<h4 style="font-size:0.9rem;margin-bottom:0.5rem;border-top:1px solid #E5E7EB;padding-top:0.85rem;">Order Items</h4>' +
+      itemsHtml +
+      '<div style="margin-top:0.85rem;font-size:0.88rem;display:flex;flex-direction:column;gap:0.25rem;align-items:flex-end;">' +
+        '<div>Subtotal: &#8377;' + Number(order.subtotal || 0).toFixed(2) + '</div>' +
+        '<div>Delivery Fee: &#8377;' + Number(order.delivery_fee || 0).toFixed(2) + '</div>' +
+        '<div style="font-size:1rem;font-weight:700;color:#2D2D2D;">Total: &#8377;' + Number(order.total || 0).toFixed(2) + '</div>' +
+      '</div>';
+
+    openModal('orderDetailsModal');
+  }
+</script>
+
+<%- include('partials/admin-footer') %>

@@ -1,0 +1,375 @@
+<%- include('partials/header') %>
+
+<style>
+  .checkout-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    color: #2d1e1a;
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #7c6862;
+    margin-bottom: 1rem;
+  }
+  .breadcrumb a {
+    color: #be123c;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+  .page-header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #f1e4de;
+    padding-bottom: 1rem;
+  }
+  .page-header h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .checkout-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .checkout-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .checkout-card {
+    background: #ffffff;
+    border: 1px solid #f1e4de;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 2px 10px rgba(45, 30, 26, 0.04);
+  }
+  .checkout-card h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1e4de;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 600px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .form-group {
+    margin-bottom: 1.1rem;
+  }
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.92rem;
+    margin-bottom: 0.4rem;
+    color: #3e2b26;
+  }
+  .required-star {
+    color: #e11d48;
+  }
+  .form-control {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border: 1px solid #e5d5ce;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    font-family: inherit;
+    background: #fffaf7;
+    color: #2d1e1a;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-sizing: border-box;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #e11d48;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+  }
+  .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #e5d5ce;
+    border-radius: 12px;
+    background: #fffaf7;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .payment-option:hover {
+    border-color: #e11d48;
+  }
+  .payment-option input[type="radio"] {
+    margin-top: 0.2rem;
+    accent-color: #e11d48;
+  }
+  .payment-title {
+    font-weight: 600;
+    color: #2d1e1a;
+    display: block;
+  }
+  .payment-sub {
+    font-size: 0.85rem;
+    color: #6b5853;
+    margin-top: 0.2rem;
+    display: block;
+  }
+  .upi-box {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: #fdf2f8;
+    border: 1px dashed #f472b6;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    color: #9f1239;
+    font-weight: 600;
+  }
+  .summary-card {
+    background: #fffaf7;
+    border: 1px solid #f1e4de;
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+  .summary-card h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1e4de;
+  }
+  .summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.94rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #f3e8e2;
+  }
+  .summary-item-name {
+    font-weight: 600;
+    color: #2d1e1a;
+  }
+  .summary-item-meta {
+    font-size: 0.82rem;
+    color: #7c6862;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 0.98rem;
+  }
+  .summary-row.total-row {
+    border-top: 1px solid #e5d5ce;
+    padding-top: 0.9rem;
+    margin-top: 0.9rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .btn-place-order {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.95rem 1.25rem;
+    background: #e11d48;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-place-order:hover {
+    background: #be123c;
+  }
+  .btn-place-order:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  .checkout-alert {
+    display: none;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+  }
+  .checkout-alert.error {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+</style>
+
+<%
+  const items = Array.isArray(cart) ? cart : [];
+  const subtotal = items.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+  const deliveryFee = subtotal >= 500 ? 0 : 50;
+  const total = subtotal + deliveryFee;
+  const tomorrowDate = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+%>
+
+<main class="checkout-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span>/</span>
+    <a href="/cart">Cart</a>
+    <span>/</span>
+    <span>Checkout</span>
+  </nav>
+
+  <div class="page-header">
+    <h1>Checkout</h1>
+  </div>
+
+  <div class="checkout-layout">
+    <section class="checkout-card" aria-label="Customer and Delivery Details">
+      <h2>Delivery &amp; Payment Details</h2>
+      <div id="checkout-error" class="checkout-alert" role="alert"></div>
+
+      <form id="checkout-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="customer_name">Customer Name <span class="required-star">*</span></label>
+            <input type="text" id="customer_name" name="customer_name" class="form-control" required placeholder="e.g. Priya Sharma">
+          </div>
+
+          <div class="form-group">
+            <label for="customer_email">Email</label>
+            <input type="email" id="customer_email" name="customer_email" class="form-control" placeholder="e.g. priya@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="customer_phone">Phone Number <span class="required-star">*</span></label>
+            <input type="tel" id="customer_phone" name="customer_phone" class="form-control" required placeholder="e.g. +91 98765 43210">
+          </div>
+
+          <div class="form-group">
+            <label for="delivery_date">Delivery Date <span class="required-star">*</span></label>
+            <input type="date" id="delivery_date" name="delivery_date" class="form-control" min="<%= tomorrowDate %>" value="<%= tomorrowDate %>" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="delivery_slot">Delivery Time Slot</label>
+            <select id="delivery_slot" name="delivery_slot" class="form-control">
+              <option value="10:00 AM - 12:00 PM">Morning (10:00 AM - 12:00 PM)</option>
+              <option value="12:00 PM - 3:00 PM">Afternoon (12:00 PM - 3:00 PM)</option>
+              <option value="3:00 PM - 6:00 PM">Evening (3:00 PM - 6:00 PM)</option>
+              <option value="6:00 PM - 9:00 PM">Night (6:00 PM - 9:00 PM)</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="delivery_address">Delivery Address <span class="required-star">*</span></label>
+            <textarea id="delivery_address" name="delivery_address" class="form-control" rows="3" required placeholder="House/Flat no., Building, Street, Landmark, City, PIN"></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="notes">Notes / Message on Cake</label>
+            <textarea id="notes" name="notes" class="form-control" rows="2" placeholder="Optional: Happy Birthday message or delivery instructions"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 0.5rem;">
+          <label>Payment Options</label>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="cod" checked>
+              <div>
+                <span class="payment-title">Cash on Delivery</span>
+                <span class="payment-sub">Pay in cash or UPI at the time of delivery.</span>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="upi">
+              <div>
+                <span class="payment-title">UPI Payment</span>
+                <span class="payment-sub">Pay via GPay, PhonePe, Paytm, or any UPI app.</span>
+                <div class="upi-box">UPI ID: thecakestation@upi [Owner to confirm]</div>
+              </div>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="online">
+              <div>
+                <span class="payment-title">Online Payment</span>
+                <span class="payment-sub">Subject to owner confirmation</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="summary-card" aria-label="Order Summary">
+      <h2>Order Summary</h2>
+      <div class="summary-items">
+        <% items.forEach(function(item) { %>
+          <div class="summary-item">
+            <div>
+              <div class="summary-item-name"><%= item.name %> &times; <%= item.quantity %></div>
+              <div class="summary-item-meta">
+                <%= [item.flavour, item.weight].filter(Boolean).join(' • ') %>
+              </div>
+            </div>
+            <strong>₹<%= (Number(item.price) * Number(item.quantity)).toLocaleString('en-IN') %></strong>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong id="checkout-subtotal" data-value="<%= subtotal %>">₹<%= subtotal.toLocaleString('en-IN') %></strong>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Fee</span>
+        <strong id="checkout-delivery" data-value="<%= deliveryFee %>"><%= deliveryFee === 0 ? 'Free' : '₹' + deliveryFee %></strong>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total</span>
+        <span id="checkout-total" data-value="<%= total %>">₹<%= total.toLocaleString('en-IN') %></span>
+      </div>
+
+      <button type="submit" form="checkout-form" id="place-order-btn" class="btn-place-order">
+        Place Order
+      </button>
+    </aside>
+  </div>
+</main>
+
+<script src="/js/checkout.js"></script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,103 @@
+<%- include('partials/admin-header', { activePage: 'gallery' }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Gallery</h1>
+    <p class="page-subtitle">Upload and manage showcase cake photos</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 1.75rem;">
+  <div class="card-header">
+    <h2 class="card-title">Upload New Image</h2>
+  </div>
+  <div class="card-body">
+    <form id="galleryUploadForm" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="galleryImage">Image File *</label>
+          <input type="file" id="galleryImage" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="galleryCategory">Category</label>
+          <select id="galleryCategory" name="category" class="form-control">
+            <option value="birthday">Birthday</option>
+            <option value="wedding">Wedding</option>
+            <option value="anniversary">Anniversary</option>
+            <option value="chocolate">Chocolate</option>
+            <option value="designer">Designer</option>
+            <option value="photo">Photo</option>
+            <option value="theme">Theme</option>
+            <option value="cupcakes-pastries">Cupcakes &amp; Pastries</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label" for="galleryCaption">Caption</label>
+          <input type="text" id="galleryCaption" name="caption" class="form-control" placeholder="e.g., 3-Tier Ivory Wedding Cake">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Upload to Gallery</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Gallery Images (<%= (images || []).length %>)</h2>
+  </div>
+  <div class="card-body">
+    <% if (images && images.length > 0) { %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:1rem;">
+        <% images.forEach(function (img) { %>
+          <div id="gallery-card-<%= img.id %>" style="border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;background:#FFFFFF;display:flex;flex-direction:column;">
+            <img src="<%= img.image %>" alt="<%= img.caption || 'Gallery image' %>" style="width:100%;height:175px;object-fit:cover;background:#F3F4F6;">
+            <div style="padding:0.85rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:0.6rem;">
+              <div>
+                <% if (img.category) { %>
+                  <span class="badge badge-rose" style="margin-bottom:0.35rem;"><%= img.category.replace(/-/g, ' & ') %></span>
+                <% } %>
+                <div style="font-size:0.875rem;color:#2D2D2D;font-weight:500;"><%= img.caption || 'No caption' %></div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" style="width:100%;" onclick="deleteGalleryImage(<%= img.id %>)">Delete</button>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">No gallery images uploaded yet.</div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  document.getElementById('galleryUploadForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+
+    try {
+      const res = await fetch('/admin/gallery', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to upload image');
+      showToast(data.message || 'Gallery image added!', 'success');
+      setTimeout(function () { window.location.reload(); }, 600);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  async function deleteGalleryImage(id) {
+    if (!confirm('Delete this gallery image?')) return;
+    try {
+      const res = await fetch('/admin/gallery/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to delete image');
+      const card = document.getElementById('gallery-card-' + id);
+      if (card) card.remove();
+      showToast(data.message || 'Gallery image deleted.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+</script>
+
+<%- include('partials/admin-footer') %>

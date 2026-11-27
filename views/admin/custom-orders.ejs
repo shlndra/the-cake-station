@@ -1,0 +1,153 @@
+<%- include('partials/admin-header', { activePage: 'custom-orders' }) %>
+
+<%
+  const statuses = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'ready', label: 'Ready' },
+    { value: 'delivered', label: 'Delivered' },
+    { value: 'cancelled', label: 'Cancelled' }
+  ];
+%>
+
+<div class="page-header">
+  <div>
+    <h1>Custom Orders</h1>
+    <p class="page-subtitle">Manage bespoke cake requests and reference designs</p>
+  </div>
+</div>
+
+<div class="filter-tabs">
+  <a href="/admin/custom-orders" class="filter-tab <%= !currentStatus ? 'active' : '' %>">All Custom Orders</a>
+  <% statuses.forEach(function (st) { %>
+    <a href="/admin/custom-orders?status=<%= st.value %>" class="filter-tab <%= currentStatus === st.value ? 'active' : '' %>"><%= st.label %></a>
+  <% }); %>
+</div>
+
+<div class="card">
+  <% if (customOrders && customOrders.length > 0) { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Flavour &amp; Weight</th>
+            <th>Delivery Date</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% customOrders.forEach(function (order) { %>
+            <tr>
+              <td><strong><%= order.order_number %></strong></td>
+              <td>
+                <div><%= order.customer_name %></div>
+                <div style="font-size:0.78rem;color:#6B7280;"><%= order.customer_phone %></div>
+              </td>
+              <td>
+                <div><%= order.cake_flavour || '—' %></div>
+                <div style="font-size:0.78rem;color:#6B7280;"><%= order.cake_weight || '—' %></div>
+              </td>
+              <td><%= order.delivery_date || '—' %></td>
+              <td>
+                <select class="status-select" onchange="updateCustomOrderStatus(<%= order.id %>, this)">
+                  <% statuses.forEach(function (st) { %>
+                    <option value="<%= st.value %>" <%= order.status === st.value ? 'selected' : '' %>><%= st.label %></option>
+                  <% }); %>
+                </select>
+              </td>
+              <td>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="viewCustomOrderDetails(<%= order.id %>)">View Details</button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">No custom orders found<%= currentStatus ? ' with status "' + currentStatus.replace(/_/g, ' ') + '"' : '' %>.</div>
+  <% } %>
+</div>
+
+<!-- Custom Order Details Modal -->
+<div class="modal-backdrop" id="customOrderModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="customOrderModalTitle">Custom Order Details</h3>
+      <button type="button" class="modal-close" onclick="closeModal('customOrderModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="customOrderModalBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('customOrderModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const customOrdersData = <%- JSON.stringify(customOrders || []).replace(/</g, '\\u003c') %>;
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function updateCustomOrderStatus(id, selectEl) {
+    const status = selectEl.value;
+    try {
+      const res = await fetch('/admin/custom-orders/' + id + '/status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: status })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update status');
+      const order = customOrdersData.find(function (o) { return o.id === id; });
+      if (order) order.status = status;
+      showToast(data.message || 'Custom order status updated.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function viewCustomOrderDetails(id) {
+    const order = customOrdersData.find(function (o) { return o.id === id; });
+    if (!order) return;
+
+    document.getElementById('customOrderModalTitle').textContent = 'Custom Order ' + order.order_number;
+
+    const refImageHtml = order.reference_image
+      ? '<div style="margin-top:0.85rem;">' +
+          '<strong style="display:block;margin-bottom:0.4rem;">Reference Image:</strong>' +
+          '<a href="' + escapeHtml(order.reference_image) + '" target="_blank">' +
+            '<img src="' + escapeHtml(order.reference_image) + '" alt="Reference cake" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid #E5E7EB;object-fit:contain;">' +
+          '</a>' +
+        '</div>'
+      : '<div style="margin-top:0.85rem;color:#6B7280;font-size:0.86rem;">No reference image uploaded.</div>';
+
+    document.getElementById('customOrderModalBody').innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.88rem;">' +
+        '<div><strong>Customer:</strong><br>' + escapeHtml(order.customer_name) + '</div>' +
+        '<div><strong>Phone:</strong><br>' + escapeHtml(order.customer_phone) + '</div>' +
+        '<div><strong>Flavour:</strong><br>' + escapeHtml(order.cake_flavour || '—') + '</div>' +
+        '<div><strong>Weight:</strong><br>' + escapeHtml(order.cake_weight || '—') + '</div>' +
+        '<div><strong>Delivery Date:</strong><br>' + escapeHtml(order.delivery_date || '—') + '</div>' +
+        '<div><strong>Status:</strong><br><span class="badge badge-' + escapeHtml(order.status) + '">' + escapeHtml((order.status || '').replace(/_/g, ' ')) + '</span></div>' +
+        '<div style="grid-column:1/-1;"><strong>Delivery Address:</strong><br>' + escapeHtml(order.delivery_address || '—') + '</div>' +
+        '<div style="grid-column:1/-1;"><strong>Cake Design / Theme:</strong><br>' + escapeHtml(order.cake_design || '—') + '</div>' +
+        '<div style="grid-column:1/-1;"><strong>Message on Cake:</strong><br>' + escapeHtml(order.cake_message || '—') + '</div>' +
+        '<div style="grid-column:1/-1;"><strong>Special Instructions:</strong><br>' + escapeHtml(order.instructions || '—') + '</div>' +
+      '</div>' +
+      refImageHtml;
+
+    openModal('customOrderModal');
+  }
+</script>
+
+<%- include('partials/admin-footer') %>

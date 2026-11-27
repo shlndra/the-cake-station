@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #fdf2f8; color: #4a4a4a; }
+    .error-container { text-align: center; padding: 3rem; }
+    .error-code { font-size: 6rem; font-weight: 800; color: #e11d48; line-height: 1; }
+    .error-message { font-size: 1.25rem; margin: 1rem 0 2rem; color: #6b7280; }
+    .back-link { display: inline-block; padding: 0.75rem 2rem; background: #e11d48; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; transition: background 0.2s; }
+    .back-link:hover { background: #be123c; }
+  </style>
+</head>
+<body>
+  <div class="error-container">
+    <div class="error-code"><%= statusCode %></div>
+    <p class="error-message"><%= message %></p>
+    <a href="/" class="back-link">← Back to Home</a>
+  </div>
+</body>
+</html>

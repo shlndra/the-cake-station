@@ -1,0 +1,352 @@
+<%- include('partials/header') %>
+
+<style>
+  .custom-order-hero {
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+    border-bottom: 1px solid #fecdd3;
+    padding: 3rem 1.25rem;
+    text-align: center;
+    color: #2d1e1a;
+  }
+  .custom-order-hero h1 {
+    margin: 0 0 0.6rem;
+    font-size: 2.35rem;
+    font-weight: 800;
+    color: #881337;
+  }
+  .custom-order-hero p {
+    max-width: 620px;
+    margin: 0 auto;
+    font-size: 1.05rem;
+    color: #5c3d37;
+  }
+  .custom-order-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.25rem 1.25rem 4rem;
+    color: #2d1e1a;
+  }
+  .custom-order-card {
+    background: #ffffff;
+    border: 1px solid #f1e4de;
+    border-radius: 18px;
+    padding: 2rem;
+    box-shadow: 0 4px 18px rgba(45, 30, 26, 0.05);
+  }
+  @media (max-width: 600px) {
+    .custom-order-card {
+      padding: 1.25rem;
+    }
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.15rem;
+  }
+  @media (max-width: 640px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .form-group {
+    margin-bottom: 0.25rem;
+  }
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.93rem;
+    margin-bottom: 0.4rem;
+    color: #3e2b26;
+  }
+  .required-star {
+    color: #e11d48;
+  }
+  .form-control {
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid #e5d5ce;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    font-family: inherit;
+    background: #fffaf7;
+    color: #2d1e1a;
+    box-sizing: border-box;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #e11d48;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+  }
+  .weight-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+  }
+  .weight-pill {
+    position: relative;
+    cursor: pointer;
+  }
+  .weight-pill input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .weight-pill span {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid #e5d5ce;
+    border-radius: 999px;
+    background: #fffaf7;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3e2b26;
+    transition: all 0.15s;
+  }
+  .weight-pill input[type="radio"]:checked + span {
+    background: #e11d48;
+    border-color: #e11d48;
+    color: #ffffff;
+  }
+  .char-counter {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 0.82rem;
+    color: #7c6862;
+    margin-top: 0.3rem;
+  }
+  .image-preview-wrap {
+    margin-top: 0.75rem;
+    display: none;
+  }
+  .image-preview-wrap img {
+    max-width: 220px;
+    max-height: 220px;
+    border-radius: 12px;
+    border: 1px solid #f1e4de;
+    object-fit: cover;
+  }
+  .custom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .btn-submit-custom {
+    flex: 1 1 220px;
+    padding: 0.95rem 1.5rem;
+    background: #e11d48;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-submit-custom:hover {
+    background: #be123c;
+  }
+  .btn-whatsapp-custom {
+    flex: 1 1 220px;
+    padding: 0.95rem 1.5rem;
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-whatsapp-custom:hover {
+    background: #15803d;
+  }
+  .form-status-msg {
+    display: none;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+  }
+  .form-status-msg.success {
+    display: block;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+  .form-status-msg.error {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+  }
+</style>
+
+<%
+  const tomorrowDate = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const flavourList = Array.isArray(flavours) ? flavours : [];
+  const weightList = Array.isArray(weights) ? weights : [];
+%>
+
+<section class="custom-order-hero">
+  <h1>Design Your Dream Cake</h1>
+  <p>Tell us your flavour, theme, and celebration details — our bakers will craft a one-of-a-kind centrepiece for your special day.</p>
+</section>
+
+<main class="custom-order-container">
+  <div class="custom-order-card">
+    <div id="custom-order-status" class="form-status-msg" role="status"></div>
+
+    <form id="custom-order-form" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="customer_name">Customer Name <span class="required-star">*</span></label>
+          <input type="text" id="customer_name" name="customer_name" class="form-control" required placeholder="Your full name">
+        </div>
+
+        <div class="form-group">
+          <label for="customer_phone">Mobile Number <span class="required-star">*</span></label>
+          <input type="tel" id="customer_phone" name="customer_phone" class="form-control" required placeholder="e.g. +91 98765 43210">
+        </div>
+
+        <div class="form-group">
+          <label for="cake_flavour">Cake Flavour</label>
+          <select id="cake_flavour" name="cake_flavour" class="form-control">
+            <% flavourList.forEach(function(flavour) { %>
+              <option value="<%= flavour %>"><%= flavour %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="delivery_date">Required Delivery Date</label>
+          <input type="date" id="delivery_date" name="delivery_date" class="form-control" min="<%= tomorrowDate %>" value="<%= tomorrowDate %>">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Cake Weight</label>
+          <div class="weight-pills">
+            <% weightList.forEach(function(weight, idx) { %>
+              <label class="weight-pill">
+                <input type="radio" name="cake_weight" value="<%= weight %>" <%= idx === 0 ? 'checked' : '' %>>
+                <span><%= weight %></span>
+              </label>
+            <% }); %>
+            <label class="weight-pill">
+              <input type="radio" name="cake_weight" value="Custom">
+              <span>Custom</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="cake_design">Cake Design or Theme</label>
+          <input type="text" id="cake_design" name="cake_design" class="form-control" placeholder="e.g. Floral pastel, Unicorn, Cricket stadium, Two-tier gold">
+        </div>
+
+        <div class="form-group full-width">
+          <label for="cake_message">Message on Cake</label>
+          <input type="text" id="cake_message" name="cake_message" class="form-control" maxlength="50" placeholder="e.g. Happy Birthday Aarav!">
+          <div class="char-counter"><span id="cake-message-count">0</span>/50</div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="delivery_address">Delivery Address</label>
+          <textarea id="delivery_address" name="delivery_address" class="form-control" rows="2" placeholder="Full delivery address with landmark &amp; PIN"></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="reference_image">Reference Image Upload</label>
+          <input type="file" id="reference_image" name="reference_image" class="form-control" accept="image/*">
+          <div id="reference-preview-wrap" class="image-preview-wrap">
+            <img id="reference-preview-img" src="" alt="Reference cake preview">
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="instructions">Additional Instructions</label>
+          <textarea id="instructions" name="instructions" class="form-control" rows="3" placeholder="Allergies, eggless preference, colour palette, or special requests"></textarea>
+        </div>
+      </div>
+
+      <div class="custom-actions">
+        <button type="submit" id="submit-custom-btn" class="btn-submit-custom">Submit Custom Order</button>
+        <button type="button" id="whatsapp-custom-btn" class="btn-whatsapp-custom">Order via WhatsApp</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const msgInput = document.getElementById('cake_message');
+    const msgCount = document.getElementById('cake-message-count');
+    if (msgInput && msgCount) {
+      msgInput.addEventListener('input', function () {
+        msgCount.textContent = msgInput.value.length;
+      });
+    }
+
+    const fileInput = document.getElementById('reference_image');
+    const previewWrap = document.getElementById('reference-preview-wrap');
+    const previewImg = document.getElementById('reference-preview-img');
+    if (fileInput && previewWrap && previewImg) {
+      fileInput.addEventListener('change', function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          previewWrap.style.display = 'none';
+          previewImg.src = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          previewImg.src = ev.target.result;
+          previewWrap.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const whatsappBtn = document.getElementById('whatsapp-custom-btn');
+    if (whatsappBtn) {
+      whatsappBtn.addEventListener('click', function () {
+        const name = document.getElementById('customer_name').value.trim();
+        const phone = document.getElementById('customer_phone').value.trim();
+        const flavour = document.getElementById('cake_flavour').value;
+        const weightRadio = document.querySelector('input[name="cake_weight"]:checked');
+        const weight = weightRadio ? weightRadio.value : '';
+        const design = document.getElementById('cake_design').value.trim();
+        const message = document.getElementById('cake_message').value.trim();
+        const date = document.getElementById('delivery_date').value;
+        const address = document.getElementById('delivery_address').value.trim();
+        const instructions = document.getElementById('instructions').value.trim();
+
+        const lines = [
+          'Hello The Cake Station! I would like to place a Custom Cake Order:',
+          name ? 'Name: ' + name : '',
+          phone ? 'Mobile: ' + phone : '',
+          flavour ? 'Flavour: ' + flavour : '',
+          weight ? 'Weight: ' + weight : '',
+          design ? 'Design/Theme: ' + design : '',
+          message ? 'Message on Cake: ' + message : '',
+          date ? 'Delivery Date: ' + date : '',
+          address ? 'Delivery Address: ' + address : '',
+          instructions ? 'Instructions: ' + instructions : ''
+        ].filter(Boolean);
+
+        const url = 'https://wa.me/917982079958?text=' + encodeURIComponent(lines.join('\n'));
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    }
+  })();
+</script>
+<script src="/js/custom-order.js"></script>
+
+<%- include('partials/footer') %>

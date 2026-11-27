@@ -1,0 +1,506 @@
+<%- include('partials/header') %>
+
+<style>
+  .cart-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    color: #2d1e1a;
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #7c6862;
+    margin-bottom: 1rem;
+  }
+  .breadcrumb a {
+    color: #be123c;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+  .page-header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #f1e4de;
+    padding-bottom: 1rem;
+  }
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d1e1a;
+    margin: 0;
+  }
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cart-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cart-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .cart-item-card {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 1.25rem;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #f1e4de;
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(45, 30, 26, 0.04);
+  }
+  @media (max-width: 600px) {
+    .cart-item-card {
+      grid-template-columns: 80px 1fr;
+    }
+    .cart-item-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f7efeb;
+      padding-top: 0.75rem;
+    }
+  }
+  .cart-item-img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #fdf2f8;
+  }
+  @media (max-width: 600px) {
+    .cart-item-img {
+      width: 80px;
+      height: 80px;
+    }
+  }
+  .cart-item-info h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d1e1a;
+  }
+  .cart-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #6b5853;
+    margin-bottom: 0.4rem;
+  }
+  .cart-meta-pill {
+    background: #fdf2f8;
+    color: #9f1239;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .cart-item-unit-price {
+    font-size: 0.92rem;
+    color: #6b5853;
+  }
+  .cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+  }
+  .qty-controls {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e5d5ce;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fffaf7;
+  }
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: #2d1e1a;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .qty-btn:hover {
+    background: #fde8ef;
+    color: #be123c;
+  }
+  .qty-value {
+    min-width: 32px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .cart-item-subtotal {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2d1e1a;
+  }
+  .remove-item-btn {
+    background: none;
+    border: none;
+    color: #b91c1c;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.2rem 0;
+    text-decoration: underline;
+  }
+  .remove-item-btn:hover {
+    color: #7f1d1d;
+  }
+  .cart-summary-card {
+    background: #fffaf7;
+    border: 1px solid #f1e4de;
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+  .cart-summary-card h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-bottom: 1px solid #f1e4de;
+    padding-bottom: 0.75rem;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    font-size: 0.98rem;
+    color: #4b3b36;
+  }
+  .summary-row.total-row {
+    border-top: 1px solid #e5d5ce;
+    padding-top: 0.9rem;
+    margin-top: 0.9rem;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #2d1e1a;
+  }
+  .delivery-hint {
+    font-size: 0.82rem;
+    color: #047857;
+    background: #ecfdf5;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+  .btn-primary-block {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #e11d48;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-primary-block:hover {
+    background: #be123c;
+  }
+  .empty-cart-state {
+    text-align: center;
+    background: #fffaf7;
+    border: 1px dashed #e5d5ce;
+    border-radius: 16px;
+    padding: 3.5rem 1.5rem;
+  }
+  .empty-cart-state h2 {
+    margin: 0.75rem 0 0.5rem;
+    font-size: 1.4rem;
+    color: #2d1e1a;
+  }
+  .empty-cart-state p {
+    color: #7c6862;
+    margin-bottom: 1.5rem;
+  }
+  .btn-browse {
+    display: inline-block;
+    background: #e11d48;
+    color: #ffffff;
+    padding: 0.8rem 1.75rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-browse:hover {
+    background: #be123c;
+  }
+</style>
+
+<main class="cart-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span>/</span>
+    <span>Shopping Cart</span>
+  </nav>
+
+  <div class="page-header">
+    <h1>Your Shopping Cart</h1>
+  </div>
+
+  <%
+    const items = Array.isArray(cart) ? cart : [];
+    const initialSubtotal = items.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    const initialDelivery = items.length === 0 ? 0 : (initialSubtotal >= 500 ? 0 : 50);
+    const initialTotal = initialSubtotal + initialDelivery;
+  %>
+
+  <div id="cart-empty-state" class="empty-cart-state" style="<%= items.length > 0 ? 'display:none;' : '' %>">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    <h2>Your cart is currently empty</h2>
+    <p>Explore our freshly baked cakes, cupcakes, and pastries to add something sweet.</p>
+    <a href="/cakes" class="btn-browse">Browse Our Cakes</a>
+  </div>
+
+  <div id="cart-content-layout" class="cart-layout" style="<%= items.length === 0 ? 'display:none;' : '' %>">
+    <section id="cart-items-container" class="cart-items-list" aria-label="Cart Items">
+      <% items.forEach(function(item) { %>
+        <article
+          class="cart-item-card"
+          data-product-id="<%= item.productId %>"
+          data-flavour="<%= item.flavour || '' %>"
+          data-weight="<%= item.weight || '' %>"
+        >
+          <img
+            src="<%= item.image || '/images/placeholder-cake.jpg' %>"
+            alt="<%= item.name %>"
+            class="cart-item-img"
+            onerror="this.onerror=null;this.src='/images/placeholder-cake.jpg';"
+          >
+          <div class="cart-item-info">
+            <h3><%= item.name %></h3>
+            <div class="cart-item-meta">
+              <% if (item.flavour) { %>
+                <span class="cart-meta-pill">Flavour: <%= item.flavour %></span>
+              <% } %>
+              <% if (item.weight) { %>
+                <span class="cart-meta-pill">Weight: <%= item.weight %></span>
+              <% } %>
+            </div>
+            <div class="cart-item-unit-price">Unit Price: ₹<%= Number(item.price).toLocaleString('en-IN') %></div>
+          </div>
+          <div class="cart-item-actions">
+            <div class="qty-controls">
+              <button
+                type="button"
+                class="qty-btn qty-decrease"
+                aria-label="Decrease quantity"
+                data-product-id="<%= item.productId %>"
+                data-flavour="<%= item.flavour || '' %>"
+                data-weight="<%= item.weight || '' %>"
+                data-delta="-1"
+              >-</button>
+              <span class="qty-value"><%= item.quantity %></span>
+              <button
+                type="button"
+                class="qty-btn qty-increase"
+                aria-label="Increase quantity"
+                data-product-id="<%= item.productId %>"
+                data-flavour="<%= item.flavour || '' %>"
+                data-weight="<%= item.weight || '' %>"
+                data-delta="1"
+              >+</button>
+            </div>
+            <div class="cart-item-subtotal">₹<%= (Number(item.price) * Number(item.quantity)).toLocaleString('en-IN') %></div>
+            <button
+              type="button"
+              class="remove-item-btn"
+              data-product-id="<%= item.productId %>"
+              data-flavour="<%= item.flavour || '' %>"
+              data-weight="<%= item.weight || '' %>"
+            >Remove</button>
+          </div>
+        </article>
+      <% }); %>
+    </section>
+
+    <aside class="cart-summary-card" aria-label="Order Summary">
+      <h2>Order Summary</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal">₹<%= initialSubtotal.toLocaleString('en-IN') %></strong>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Fee</span>
+        <strong id="cart-delivery"><%= initialDelivery === 0 ? 'Free' : '₹' + initialDelivery %></strong>
+      </div>
+      <div class="delivery-hint" id="cart-delivery-hint">
+        <%= initialSubtotal >= 500 ? 'Yay! You unlocked free delivery.' : 'Add ₹' + (500 - initialSubtotal) + ' more for free delivery (free above ₹500).' %>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total</span>
+        <span id="cart-total">₹<%= initialTotal.toLocaleString('en-IN') %></span>
+      </div>
+      <a href="/checkout" class="btn-primary-block">Proceed to Checkout</a>
+    </aside>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const container = document.getElementById('cart-items-container');
+    const emptyState = document.getElementById('cart-empty-state');
+    const contentLayout = document.getElementById('cart-content-layout');
+    const subtotalEl = document.getElementById('cart-subtotal');
+    const deliveryEl = document.getElementById('cart-delivery');
+    const totalEl = document.getElementById('cart-total');
+    const hintEl = document.getElementById('cart-delivery-hint');
+
+    if (!container) return;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateSummary(subtotal) {
+      const delivery = subtotal === 0 ? 0 : (subtotal >= 500 ? 0 : 50);
+      const total = subtotal + delivery;
+      if (subtotalEl) subtotalEl.textContent = '₹' + Number(subtotal).toLocaleString('en-IN');
+      if (deliveryEl) deliveryEl.textContent = delivery === 0 ? 'Free' : '₹' + delivery;
+      if (totalEl) totalEl.textContent = '₹' + Number(total).toLocaleString('en-IN');
+      if (hintEl) {
+        hintEl.textContent = subtotal >= 500
+          ? 'Yay! You unlocked free delivery.'
+          : 'Add ₹' + (500 - subtotal) + ' more for free delivery (free above ₹500).';
+      }
+    }
+
+    function updateHeaderCount(count) {
+      const badges = document.querySelectorAll('.cart-count, #cart-count, [data-cart-count]');
+      badges.forEach(function (el) {
+        el.textContent = count;
+      });
+    }
+
+    function renderCart(cart, subtotal, cartCount) {
+      if (typeof cartCount === 'number') {
+        updateHeaderCount(cartCount);
+      }
+      if (!cart || cart.length === 0) {
+        container.innerHTML = '';
+        if (contentLayout) contentLayout.style.display = 'none';
+        if (emptyState) emptyState.style.display = '';
+        updateSummary(0);
+        return;
+      }
+
+      if (emptyState) emptyState.style.display = 'none';
+      if (contentLayout) contentLayout.style.display = '';
+
+      container.innerHTML = cart.map(function (item) {
+        const img = escapeHtml(item.image || '/images/placeholder-cake.jpg');
+        const name = escapeHtml(item.name);
+        const flavour = escapeHtml(item.flavour || '');
+        const weight = escapeHtml(item.weight || '');
+        const price = Number(item.price);
+        const qty = Number(item.quantity);
+        const lineTotal = (price * qty).toLocaleString('en-IN');
+
+        return `
+          <article class="cart-item-card" data-product-id="${item.productId}" data-flavour="${flavour}" data-weight="${weight}">
+            <img src="${img}" alt="${name}" class="cart-item-img" onerror="this.onerror=null;this.src='/images/placeholder-cake.jpg';">
+            <div class="cart-item-info">
+              <h3>${name}</h3>
+              <div class="cart-item-meta">
+                ${flavour ? `<span class="cart-meta-pill">Flavour: ${flavour}</span>` : ''}
+                ${weight ? `<span class="cart-meta-pill">Weight: ${weight}</span>` : ''}
+              </div>
+              <div class="cart-item-unit-price">Unit Price: ₹${price.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="cart-item-actions">
+              <div class="qty-controls">
+                <button type="button" class="qty-btn qty-decrease" aria-label="Decrease quantity" data-product-id="${item.productId}" data-flavour="${flavour}" data-weight="${weight}" data-delta="-1">-</button>
+                <span class="qty-value">${qty}</span>
+                <button type="button" class="qty-btn qty-increase" aria-label="Increase quantity" data-product-id="${item.productId}" data-flavour="${flavour}" data-weight="${weight}" data-delta="1">+</button>
+              </div>
+              <div class="cart-item-subtotal">₹${lineTotal}</div>
+              <button type="button" class="remove-item-btn" data-product-id="${item.productId}" data-flavour="${flavour}" data-weight="${weight}">Remove</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateSummary(subtotal);
+    }
+
+    container.addEventListener('click', async function (e) {
+      const qtyBtn = e.target.closest('.qty-btn');
+      if (qtyBtn) {
+        const card = qtyBtn.closest('.cart-item-card');
+        const currentQty = parseInt(card.querySelector('.qty-value').textContent, 10) || 1;
+        const delta = parseInt(qtyBtn.dataset.delta, 10);
+        const newQty = currentQty + delta;
+        const productId = isNaN(Number(qtyBtn.dataset.productId)) ? qtyBtn.dataset.productId : Number(qtyBtn.dataset.productId);
+        const flavour = qtyBtn.dataset.flavour || '';
+        const weight = qtyBtn.dataset.weight || '';
+
+        try {
+          const res = await fetch('/api/cart/update', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId, quantity: newQty, flavour, weight })
+          });
+          const data = await res.json();
+          if (data.success) {
+            renderCart(data.cart, data.subtotal, data.cartCount);
+          }
+        } catch (err) {
+          console.error('Failed to update cart:', err);
+        }
+        return;
+      }
+
+      const removeBtn = e.target.closest('.remove-item-btn');
+      if (removeBtn) {
+        const productId = removeBtn.dataset.productId;
+        const flavour = encodeURIComponent(removeBtn.dataset.flavour || '');
+        const weight = encodeURIComponent(removeBtn.dataset.weight || '');
+
+        try {
+          const res = await fetch(`/api/cart/remove/${encodeURIComponent(productId)}?flavour=${flavour}&weight=${weight}`, {
+            method: 'DELETE'
+          });
+          const data = await res.json();
+          if (data.success) {
+            renderCart(data.cart, data.subtotal, data.cartCount);
+          }
+        } catch (err) {
+          console.error('Failed to remove item:', err);
+        }
+      }
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

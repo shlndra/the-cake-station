@@ -1,0 +1,106 @@
+<%- include('partials/admin-header', { activePage: 'reviews' }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Reviews</h1>
+    <p class="page-subtitle">Approve, reject, or delete customer reviews</p>
+  </div>
+</div>
+
+<div class="card">
+  <% if (reviews && reviews.length > 0) { %>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Rating</th>
+            <th>Review</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reviews.forEach(function (review) { %>
+            <tr id="review-row-<%= review.id %>">
+              <td><strong><%= review.customer_name %></strong></td>
+              <td>
+                <span style="color:#F59E0B;font-size:0.95rem;" aria-label="<%= review.rating %> out of 5 stars">
+                  <%= '★'.repeat(review.rating || 0) %><%= '☆'.repeat(Math.max(0, 5 - (review.rating || 0))) %>
+                </span>
+              </td>
+              <td style="max-width:360px;"><%= review.review_text || '—' %></td>
+              <td>
+                <span id="review-badge-<%= review.id %>" class="badge <%= review.approved ? 'badge-approved' : 'badge-pending' %>">
+                  <%= review.approved ? 'Approved' : 'Pending' %>
+                </span>
+              </td>
+              <td><%= review.created_at ? new Date(review.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—' %></td>
+              <td>
+                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-success"
+                    onclick="setReviewApproval(<%= review.id %>, true)"
+                  >Approve</button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-secondary"
+                    onclick="setReviewApproval(<%= review.id %>, false)"
+                  >Reject</button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    onclick="deleteReview(<%= review.id %>)"
+                  >Delete</button>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">No customer reviews submitted yet.</div>
+  <% } %>
+</div>
+
+<script>
+  async function setReviewApproval(id, approved) {
+    try {
+      const res = await fetch('/admin/reviews/' + id + '/approve', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved: approved })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to update review');
+
+      const badge = document.getElementById('review-badge-' + id);
+      if (badge) {
+        badge.textContent = approved ? 'Approved' : 'Pending';
+        badge.className = 'badge ' + (approved ? 'badge-approved' : 'badge-pending');
+      }
+      showToast(data.message || (approved ? 'Review approved.' : 'Review rejected.'), 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function deleteReview(id) {
+    if (!confirm('Delete this review permanently?')) return;
+    try {
+      const res = await fetch('/admin/reviews/' + id, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Failed to delete review');
+      const row = document.getElementById('review-row-' + id);
+      if (row) row.remove();
+      showToast(data.message || 'Review deleted.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+</script>
+
+<%- include('partials/admin-footer') %>

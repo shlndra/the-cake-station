@@ -1,0 +1,177 @@
+<%- include('partials/header') %>
+
+<!-- Page Banner -->
+<section class="page-banner">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <span>Contact Us</span>
+    </nav>
+    <h1 class="page-title">Contact Us</h1>
+    <p class="page-subtitle">Get in touch with The Cake Station for orders, custom designs, or enquiries.</p>
+  </div>
+</section>
+
+<!-- Contact Details & Form -->
+<section class="section contact-section">
+  <div class="container">
+    <div class="contact-grid">
+      <!-- Left: Shop Details & Map -->
+      <div class="contact-info-col">
+        <div class="card contact-info-card">
+          <h2 class="contact-shop-name">The Cake Station</h2>
+          <p class="contact-tagline">4.9 ★ (69 Reviews) · Bakery &amp; Cake Shop · Takeaway &amp; Delivery</p>
+
+          <ul class="contact-details-list">
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div>
+                <strong>Address</strong>
+                <p>Near Mata Chowk, Wazirabad, Sector 52, Gurugram, Haryana 122003 (Plus Code: C3MM+FP)</p>
+              </div>
+            </li>
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+              <div>
+                <strong>Phone &amp; WhatsApp</strong>
+                <p><a href="tel:+917982079958" style="color:inherit;">079820 79958</a> (+91 79820 79958)</p>
+              </div>
+            </li>
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+              <div>
+                <strong>Email</strong>
+                <p>hello@thecakestation.in <em>(Placeholder — Owner to replace)</em></p>
+              </div>
+            </li>
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-clock"></i></div>
+              <div>
+                <strong>Opening Hours</strong>
+                <p>Open Daily · Closes 10:30 PM</p>
+              </div>
+            </li>
+          </ul>
+
+          <a
+            href="https://wa.me/917982079958?text=Hi%20The%20Cake%20Station!%20I%20would%20like%20to%20enquire%20about%20a%20cake."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-whatsapp btn-block"
+          >
+            <i class="fa-brands fa-whatsapp"></i> Quick Chat on WhatsApp
+          </a>
+        </div>
+
+        <!-- Embedded Google Maps -->
+        <div class="map-embed-wrap">
+          <iframe
+            title="The Cake Station Location — Near Mata Chowk, Wazirabad, Sector 52, Gurugram"
+            src="https://maps.google.com/maps?q=THE+CAKE+STATION,+near+Mata+Chowk,+Wazirabad,+Sector+52,+Gurugram,+Haryana+122003&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            width="100%"
+            height="280"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+
+      <!-- Right: Contact Form -->
+      <div class="contact-form-col">
+        <div class="card contact-form-card">
+          <h2 class="form-title">Send Us a Message</h2>
+          <p class="form-subtitle">Have a question about flavours, pricing, or delivery? Drop us a message below.</p>
+
+          <form id="contact-form">
+            <div class="form-group">
+              <label for="contact-name">Your Name <span class="required">*</span></label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                class="form-control"
+                placeholder="Enter your full name"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="contact-email">Email Address</label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                class="form-control"
+                placeholder="you@example.com"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="contact-phone">Phone Number <span class="required">*</span></label>
+              <input
+                type="tel"
+                id="contact-phone"
+                name="phone"
+                class="form-control"
+                placeholder="+91 XXXXX XXXXX"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message">Message <span class="required">*</span></label>
+              <textarea
+                id="contact-message"
+                name="message"
+                class="form-control"
+                rows="5"
+                placeholder="Tell us what cake or occasion you are planning..."
+                required
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fa-solid fa-paper-plane"></i> Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+
+    function showContactToast(msg) {
+      if (typeof window.showToast === 'function') {
+        window.showToast(msg, 'success');
+        return;
+      }
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-success';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      showContactToast('Thank you! Your message has been received. We will get back to you shortly.');
+      form.reset();
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>
