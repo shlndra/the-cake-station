@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "The Cake Station — Indian Bakery E-Commerce Website",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
